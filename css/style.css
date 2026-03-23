@@ -1,0 +1,186 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: #0a0a1a;
+    overflow: hidden;
+    font-family: 'Courier New', monospace;
+}
+
+#game-container {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+}
+
+#gameCanvas {
+    display: block;
+    background: linear-gradient(to bottom, #0a0a1a 0%, #1a1a3a 100%);
+}
+
+/* Menu Overlay */
+#menu-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.8);
+    z-index: 100;
+}
+
+#menu-overlay.hidden {
+    pointer-events: none;
+}
+
+.menu-screen {
+    text-align: center;
+    color: #fff;
+    display: none;
+}
+
+.menu-screen.active {
+    display: block;
+}
+
+/* Glitch Text Effect */
+.glitch-text {
+    font-size: 3rem;
+    font-weight: bold;
+    color: #0ff;
+    text-shadow: 2px 2px #f0f, -2px -2px #0f0;
+    animation: glitch 1s infinite;
+}
+
+@keyframes glitch {
+    0%, 100% { transform: translate(0); }
+    10%, 90% { transform: translate(-2px, 2px); }
+    20%, 80% { transform: translate(2px, -2px); }
+    30%, 70% { transform: translate(-2px, -2px); }
+    40%, 60% { transform: translate(2px, 2px); }
+}
+
+.subtitle {
+    font-size: 1.2rem;
+    color: #aaa;
+    margin-bottom: 2rem;
+}
+
+/* Retro Buttons */
+.retro-button {
+    display: block;
+    margin: 1rem auto;
+    padding: 15px 40px;
+    font-size: 1.2rem;
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+    color: #0a0a1a;
+    background: linear-gradient(180deg, #0ff 0%, #0aa 100%);
+    border: 3px solid #0ff;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+}
+
+.retro-button:hover {
+    background: linear-gradient(180deg, #0f0 0%, #0a0 100%);
+    border-color: #0f0;
+    transform: scale(1.05);
+    box-shadow: 0 0 20px rgba(0, 255, 0, 0.5);
+}
+
+.retro-button:active {
+    transform: scale(0.98);
+}
+
+/* Controls Info */
+.controls-info {
+    margin-top: 2rem;
+    padding: 1rem;
+    background: rgba(0, 255, 255, 0.1);
+    border: 1px solid #0ff;
+    border-radius: 5px;
+}
+
+.controls-info p {
+    color: #aaa;
+    margin: 0.3rem 0;
+}
+
+/* Text Colors */
+.red-text {
+    color: #f44 !important;
+    text-shadow: 2px 2px #800;
+}
+
+.gold-text {
+    color: #ff0 !important;
+    text-shadow: 2px 2px #a60;
+}
+
+/* HUD */
+#hud {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    padding: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    z-index: 50;
+}
+
+#hud.hidden {
+    display: none;
+}
+
+/* Health Bar */
+#health-bar-container {
+    width: 200px;
+    height: 25px;
+    background: rgba(0, 0, 0, 0.7);
+    border: 2px solid #f44;
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+#health-bar {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, #f00 0%, #f80 50%, #ff0 100%);
+    transition: width 0.3s;
+}
+
+/* Score & Level Display */
+#score-display, #level-display, #wave-display {
+    font-size: 1.2rem;
+    color: #fff;
+    text-shadow: 1px 1px #000;
+    margin-left: 15px;
+}
+
+#score-display {
+    color: #ff0;
+}
+
+#level-display {
+    color: #0ff;
+}
+
+#wave-display {
+    color: #f0f;
+}
+
+/* Final Score Display */
+#final-score, #victory-score, #level-reached {
+    font-size: 1.5rem;
+    margin: 1rem 0;
+    color: #fff;
+}
