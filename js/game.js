@@ -167,17 +167,33 @@ class Game {
         this.keys[e.key] = false;
     }
 
-    shoot() {
-        if (this.player.shoot()) {
+    shoot(isBurst = false) {
+        if (this.player.shoot(isBurst)) {
             // Spawn bullet at gun tip position
             const gunTipX = this.player.x + Math.cos(this.player.angle) * 25;
             const gunTipY = this.player.y + Math.sin(this.player.angle) * 25;
-            this.bulletManager.spawnBullet(gunTipX, gunTipY, this.player.angle);
 
-            // Small screen shake on shot
-            this.shakeIntensity = 2;
-            this.shakeDuration = 0.05;
+            if (isBurst) {
+                this.bulletManager.spawnBurstBullet(gunTipX, gunTipY, this.player.angle);
+                // More screen shake for burst shot
+                this.shakeIntensity = 5;
+                this.shakeDuration = 0.1;
+            } else {
+                this.bulletManager.spawnBullet(gunTipX, gunTipY, this.player.angle);
+                // Small screen shake on normal shot
+                this.shakeIntensity = 2;
+                this.shakeDuration = 0.05;
+            }
         }
+    }
+
+    updateBurstCharge(dt) {
+        if (this.player.isChargingBurst) {
+            this.player.burstChargeTime += dt;
+            // Visual feedback when fully charged
+            return this.player.getChargePercentage() >= 1;
+        }
+        return false;
     }
 
     handleCollisions() {
@@ -264,8 +280,9 @@ class Game {
     update(dt) {
         if (this.state !== this.STATE_PLAYING) return;
 
-        // Update player
+        // Update player and burst charge
         this.player.update(dt, this.keys, this.mouseX, this.mouseY);
+        this.updateBurstCharge(dt);
 
         // Update bullet manager
         this.bulletManager.update(dt, this.canvas.width, this.canvas.height);
@@ -385,13 +402,34 @@ class Game {
         const healthPercent = (this.player.health / this.player.maxHealth) * 100;
         document.getElementById('health-bar').style.width = `${healthPercent}%`;
 
-        // Update score display
+        // Score display
         document.getElementById('score-display').textContent = `Score: ${this.score}`;
 
         // Update level and wave displays
         if (this.levelManager.getCurrentLevel() > 0) {
             document.getElementById('level-display').textContent = this.levelManager.getProgressText();
             document.getElementById('wave-display').textContent = this.levelManager.getWaveText();
+        }
+
+        // Burst charge indicator - show when charging
+        const burstContainer = document.getElementById('burst-charge-container');
+        if (this.player.isChargingBurst) {
+            const chargePct = this.player.getChargePercentage();
+            const bar = document.getElementById('burst-charge-bar');
+
+            if (bar && burstContainer) {
+                bar.style.width = `${chargePct * 100}%`;
+                bar.style.background = `linear-gradient(90deg, hsl(${chargePct * 360}, 100%, 50%) 0%, #f0f 100%)`;
+
+                // Show when fully charged
+                if (chargePct >= 1) {
+                    burstContainer.classList.add('burst-ready');
+                } else {
+                    burstContainer.classList.remove('burst-ready');
+                }
+            }
+        } else {
+            document.getElementById('burst-charge-container').classList.remove('burst-ready');
         }
     }
 

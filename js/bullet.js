@@ -1,20 +1,21 @@
 // Bullet class - handles projectiles fired by the player
 class Bullet {
-    constructor(x, y, angle) {
+    constructor(x, y, angle, isBurst = false) {
         this.x = x;
         this.y = y;
-        this.radius = 4;
-        this.speed = 500; // pixels per second
+        this.radius = isBurst ? 6 : 4;
+        this.speed = isBurst ? 800 : 500; // pixels per second
 
         // Calculate velocity from angle
         this.vx = Math.cos(angle) * this.speed;
         this.vy = Math.sin(angle) * this.speed;
 
         this.active = true;
-        this.damage = 25;
+        this.damage = isBurst ? 75 : 25;
 
         // Visual properties
-        this.color = '#ff0';
+        this.color = isBurst ? '#f0f' : '#ff0';
+        this.isBurst = isBurst;
         this.trail = [];
         this.maxTrailLength = 10;
     }
@@ -50,7 +51,7 @@ class Bullet {
         }
 
         // Draw bullet with glow
-        ctx.shadowBlur = 10;
+        ctx.shadowBlur = this.isBurst ? 20 : 10;
         ctx.shadowColor = this.color;
 
         ctx.beginPath();
@@ -58,12 +59,21 @@ class Bullet {
         ctx.fillStyle = '#fff';
         ctx.fill();
 
-        // Outer ring
+        // Outer ring - larger for burst bullets
         ctx.beginPath();
-        ctx.arc(this.x, this.y, this.radius + 1, 0, Math.PI * 2);
+        ctx.arc(this.x, this.y, this.radius + (this.isBurst ? 3 : 1), 0, Math.PI * 2);
         ctx.strokeStyle = this.color;
-        ctx.lineWidth = 2;
+        ctx.lineWidth = this.isBurst ? 3 : 2;
         ctx.stroke();
+
+        // Burst bullet special effect - double ring
+        if (this.isBurst) {
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.radius + 5, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(255, 0, 255, 0.5)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+        }
 
         ctx.shadowBlur = 0;
     }
@@ -85,6 +95,14 @@ class BulletManager {
 
     spawnBullet(x, y, angle) {
         const bullet = new Bullet(x, y, angle);
+        // Offset bullet start position to be at gun tip
+        bullet.x += Math.cos(angle) * 25;
+        bullet.y += Math.sin(angle) * 25;
+        this.bullets.push(bullet);
+    }
+
+    spawnBurstBullet(x, y, angle) {
+        const bullet = new Bullet(x, y, angle, true);
         // Offset bullet start position to be at gun tip
         bullet.x += Math.cos(angle) * 25;
         bullet.y += Math.sin(angle) * 25;

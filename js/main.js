@@ -9,6 +9,10 @@ let game;
 // Last frame time for delta calculation
 let lastTime = 0;
 
+// Burst fire tracking
+let isMouseDown = false;
+let burstFireTimer = 0; // Cooldown between burst charges
+
 // Initialize when DOM is ready
 document.addEventListener('DOMContentLoaded', () => {
     // Get canvas element
@@ -61,10 +65,38 @@ function setupEventListeners() {
         }
     });
 
-    // Mouse click - shooting
+    // Mouse down - start charging burst fire
     canvas.addEventListener('mousedown', (e) => {
+        if (e.button === 0 && game && game.state === game.STATE_PLAYING) {
+            isMouseDown = true;
+            // Start charging burst immediately
+            game.player.isChargingBurst = true;
+        }
+    });
+
+    // Mouse up - fire based on charge level
+    canvas.addEventListener('mouseup', (e) => {
+        if (e.button === 0 && game && game.state === game.STATE_PLAYING) {
+            isMouseDown = false;
+
+            // Fire burst bullet if charged, otherwise normal shot
+            const chargePct = game.player.getChargePercentage();
+            if (chargePct >= 1) {
+                game.shoot(true); // burst fire
+            } else {
+                game.shoot(false); // normal shot
+            }
+
+            // Reset charge and apply cooldown before next charge possible
+            game.player.resetBurstCharge();
+        }
+    });
+
+    // Mouse leave - reset charge if mouse leaves canvas
+    canvas.addEventListener('mouseleave', () => {
+        isMouseDown = false;
         if (game && game.state === game.STATE_PLAYING) {
-            game.shoot();
+            game.player.resetBurstCharge();
         }
     });
 

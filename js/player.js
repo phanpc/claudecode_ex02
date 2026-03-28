@@ -15,6 +15,11 @@ class Player {
         this.shootCooldown = 0.2; // seconds between shots
         this.shootTimer = 0;
 
+        // Burst fire mechanics
+        this.burstChargeTime = 0;
+        this.maxBurstChargeTime = 1.0; // seconds to fully charge burst
+        this.isChargingBurst = false;
+
         // Animation
         this.animationTime = 0;
         this.recoilAmount = 0;
@@ -66,10 +71,29 @@ class Player {
         this.animationTime += dt;
     }
 
-    shoot() {
+    updateBurstCharge(dt) {
+        if (this.isChargingBurst) {
+            this.burstChargeTime += dt;
+            // Visual feedback for charging
+            return true;
+        }
+        return false;
+    }
+
+    resetBurstCharge() {
+        this.isChargingBurst = false;
+        this.burstChargeTime = 0;
+    }
+
+    getChargePercentage() {
+        if (!this.isChargingBurst) return 0;
+        return Math.min(1, this.burstChargeTime / this.maxBurstChargeTime);
+    }
+
+    shoot(isBurst = false) {
         if (this.shootTimer <= 0) {
-            this.shootTimer = this.shootCooldown;
-            this.recoilAmount = 5;
+            this.shootTimer = isBurst ? 0.4 : this.shootCooldown; // Longer cooldown for burst
+            this.recoilAmount = isBurst ? 10 : 5; // More recoil for burst
             return true; // Shot fired
         }
         return false; // Cooldown active
@@ -146,6 +170,27 @@ class Player {
             ctx.strokeStyle = healthRatio > 0.5 ? '#0f0' : '#f80';
             ctx.lineWidth = 3;
             ctx.stroke();
+        }
+
+        // Burst charge indicator ring
+        if (this.isChargingBurst) {
+            const chargePct = this.getChargePercentage();
+            ctx.beginPath();
+            ctx.arc(0, bobY, this.radius + 8, -Math.PI/2, (-Math.PI/2) + (Math.PI * 2 * chargePct));
+            ctx.strokeStyle = `hsl(${chargePct * 360}, 100%, 50%)`;
+            ctx.lineWidth = 4;
+            ctx.stroke();
+
+            // Glow effect when fully charged
+            if (chargePct >= 1) {
+                ctx.shadowBlur = 20;
+                ctx.shadowColor = '#f0f';
+                ctx.beginPath();
+                ctx.arc(0, bobY, this.radius + 8, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(255, 0, 255, 0.5)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
         }
 
         ctx.restore();
